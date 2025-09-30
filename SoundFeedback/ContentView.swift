@@ -16,10 +16,18 @@ import FoundationModels
 struct ContentView: View {
     private var modelData = ModelData.shared
     @State var flip = false
+    @AppStorage("userName") private var userName: String = ""
+    @AppStorage("hasOnboarded") private var hasOnboarded: Bool = false
+    
+    init() {
+        UserDefaults.standard.removeObject(forKey: "userName")
+        UserDefaults.standard.removeObject(forKey: "hasOnboarded")
+    }
+    
     var body: some View {
         NavigationStack {
             ScrollView {
-                Text("Where would you like to go today?")
+                Text("\(userName), where would you like to go today?")
                     .font(.title2)
                     .fontWeight(.bold)
                     .foregroundColor(.gray)
@@ -40,6 +48,42 @@ struct ContentView: View {
             }
             .navigationTitle("")
             .padding(.top, 20)
+        }
+        .sheet(isPresented: .constant(!hasOnboarded)) {
+            WelcomeSheet()
+        }
+    }
+}
+
+struct WelcomeSheet: View {
+    @AppStorage("userName") private var userName: String = ""
+    @AppStorage("hasOnboarded") private var hasOnboarded: Bool = false
+    @Environment(\.dismiss) var dismiss
+    var body : some View {
+        VStack {
+            Text("Welcome")
+                .font(.title)
+                .fontWeight(.bold)
+                .foregroundColor(.gray)
+            TextField("Enter your name", text: $userName)
+                .padding(.horizontal, 40.0)
+                .padding(.top, 40.0)
+                .textFieldStyle(.roundedBorder)
+                .textInputAutocapitalization(.words)
+                .submitLabel(.done)
+            Button(action: { dismiss()
+            hasOnboarded = true}) {
+                Text("Submit")
+                    .font(.system(size: 20, weight: .semibold))
+                    .foregroundColor(.white)
+                    .frame(maxWidth: .infinity)
+                    .padding()
+                    .background(
+                        RoundedRectangle(cornerRadius: 10)
+                            .fill(.gray.opacity(0.3))
+                    )}
+            .padding(.horizontal, 40.0)
+            .padding(.top, 40.0)
         }
     }
 }
